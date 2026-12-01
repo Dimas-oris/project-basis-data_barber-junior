@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Kasir{% endblock %}
+{% block content %}
+<div class="judul-baris">
+  <h1>Dashboard Kasir</h1>
+  <a class="tombol utama besar" href="{{ url_for('transaksi_baru') }}">+ Tambah transaksi</a>
+</div>
+
+<section class="kartu-grid">
+  <div class="kartu"><span class="label">Transaksi hari ini</span><strong>{{ ringkas.hari_ini }}</strong></div>
+  <div class="kartu"><span class="label">Seluruh transaksi</span><strong>{{ ringkas.semua }}</strong></div>
+  <div class="kartu"><span class="label">Barber bertugas hari ini</span><strong>{{ bertugas | length }}</strong></div>
+</section>
+
+<div class="dua-kolom">
+  <section>
+    <h2>Barber bertugas hari ini ({{ nama_hari }}, {{ hari_ini | tgl }})</h2>
+    <table>
+      <thead><tr><th>Barber</th><th>Shift</th><th>Jam</th></tr></thead>
+      <tbody>
+        {% for r in bertugas %}
+        <tr><td>{{ r.BarberName }}</td><td>{{ r.ShiftName }}</td>
+            <td>{{ r.StartTime | jam }} - {{ r.EndTime | jam }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="kosong">Tidak ada jadwal.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><a href="{{ url_for('jadwal') }}">Lihat jadwal mingguan &rarr;</a></p>
+  </section>
+
+  <section>
+    <h2>10 transaksi terakhir</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Tanggal</th><th>Barber</th><th>Bayar</th><th class="angka">Total</th></tr></thead>
+      <tbody>
+        {% for r in terakhir %}
+        <tr><td><a href="{{ url_for('transaksi_detail', sale_id=r.SaleID) }}">{{ r.SaleID }}</a></td>
+            <td>{{ r.Tanggal | tgl }}</td><td>{{ r.BarberName }}</td>
+            <td><span class="lencana {{ r.Bayar | lower }}">{{ r.Bayar }}</span></td>
+            <td class="angka">{{ r.total | rupiah }}</td></tr>
+        {% else %}
+        <tr><td colspan="5" class="kosong">Belum ada transaksi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><a href="{{ url_for('transaksi_list') }}">Semua transaksi &rarr;</a></p>
+  </section>
+</div>
+{% endblock %}

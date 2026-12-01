@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Pemilik{% endblock %}
+{% block content %}
+<h1>Dashboard Pemilik</h1>
+
+<section class="kartu-grid">
+  <div class="kartu"><span class="label">Transaksi</span><strong>{{ ringkas.n_sale }}</strong></div>
+  <div class="kartu"><span class="label">Total pendapatan</span><strong>{{ ringkas.pendapatan | rupiah }}</strong></div>
+  <div class="kartu"><span class="label">Barber</span><strong>{{ ringkas.n_barber }}</strong></div>
+  <div class="kartu"><span class="label">Layanan</span><strong>{{ ringkas.n_service }}</strong></div>
+  <div class="kartu"><span class="label">Produk</span><strong>{{ ringkas.n_product }}</strong></div>
+</section>
+
+<div class="dua-kolom">
+  <section>
+    <h2>Pendapatan 7 hari transaksi terakhir</h2>
+    <table>
+      <thead><tr><th>Tanggal</th><th class="angka">Transaksi</th><th class="angka">Pendapatan</th></tr></thead>
+      <tbody>
+        {% for r in harian %}
+        <tr><td>{{ r.Tanggal | tgl }}</td><td class="angka">{{ r.jumlah_transaksi }}</td>
+            <td class="angka">{{ r.pendapatan | rupiah }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="kosong">Belum ada transaksi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>5 layanan paling banyak dipesan</h2>
+    <table>
+      <thead><tr><th>Layanan</th><th class="angka">Jumlah</th></tr></thead>
+      <tbody>
+        {% for r in terlaris %}
+        <tr><td>{{ r.ServiceName }}</td><td class="angka">{{ r.jumlah }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section>
+  <h2>Barber bertugas hari ini ({{ nama_hari }}, {{ hari_ini | tgl }})</h2>
+  <table>
+    <thead><tr><th>Barber</th><th>Shift</th><th>Jam</th></tr></thead>
+    <tbody>
+      {% for r in bertugas %}
+      <tr><td>{{ r.BarberName }}</td><td>{{ r.ShiftName }}</td>
+          <td>{{ r.StartTime | jam }} - {{ r.EndTime | jam }}</td></tr>
+      {% else %}
+      <tr><td colspan="3" class="kosong">Tidak ada jadwal.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

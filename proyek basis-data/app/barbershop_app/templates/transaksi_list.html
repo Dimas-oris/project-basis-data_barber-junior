@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Transaksi{% endblock %}
+{% block content %}
+<div class="judul-baris">
+  <h1>Transaksi</h1>
+  <a class="tombol utama" href="{{ url_for('transaksi_baru') }}">+ Tambah transaksi</a>
+</div>
+
+<form method="get" class="filter">
+  <input type="search" name="q" value="{{ q }}" placeholder="Cari ID atau nama barber">
+  <select name="bayar">
+    <option value="">Semua metode</option>
+    <option value="Tunai" {{ 'selected' if bayar == 'Tunai' }}>Tunai</option>
+    <option value="QRIS" {{ 'selected' if bayar == 'QRIS' }}>QRIS</option>
+  </select>
+  <label>Dari <input type="date" name="dari" value="{{ dari }}"></label>
+  <label>Sampai <input type="date" name="sampai" value="{{ sampai }}"></label>
+  <button class="tombol" type="submit">Terapkan</button>
+  <a class="tombol" href="{{ url_for('transaksi_list') }}">Reset</a>
+</form>
+
+<table>
+  <thead>
+    <tr><th>ID</th><th>Tanggal</th><th>Barber</th><th>Bayar</th><th>Bukti QRIS</th>
+        <th class="angka">Total</th><th class="aksi">Aksi</th></tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><a href="{{ url_for('transaksi_detail', sale_id=r.SaleID) }}">{{ r.SaleID }}</a></td>
+      <td>{{ r.Tanggal | tgl }}</td>
+      <td>{{ r.BarberName }}</td>
+      <td><span class="lencana {{ r.Bayar | lower }}">{{ r.Bayar }}</span></td>
+      <td>{{ r.QRISRef or '-' }}</td>
+      <td class="angka">{{ r.total | rupiah }}</td>
+      <td class="aksi">
+        <a class="tombol kecil" href="{{ url_for('transaksi_ubah', sale_id=r.SaleID) }}">Ubah</a>
+        <form method="post" action="{{ url_for('transaksi_hapus', sale_id=r.SaleID) }}"
+              data-confirm="Hapus transaksi {{ r.SaleID }} beserta seluruh detailnya?">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="tombol kecil bahaya" type="submit">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="kosong">Tidak ada transaksi.</td></tr>
+    {% endfor %}
+  </tbody>
+  {% if rows %}
+  <tfoot><tr><td colspan="5">{{ rows | length }} transaksi</td>
+      <td class="angka">{{ jumlah_total | rupiah }}</td><td></td></tr></tfoot>
+  {% endif %}
+</table>
+{% endblock %}

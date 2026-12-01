@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block content %}
+<div class="kotak-login">
+  <h1>Masuk Staf</h1>
+  <p class="catatan">Area kasir dan pemilik memerlukan login. Pelanggan tidak perlu masuk;
+    <a href="{{ url_for('beranda') }}">kembali ke beranda</a>.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ tujuan }}">
+    <div class="grid-form satu">
+      <label>Username
+        <input type="text" name="username" autocomplete="username" required autofocus>
+      </label>
+      <label>Kata sandi
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+    </div>
+    <div class="aksi-form">
+      <button type="submit" class="tombol utama">Masuk</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ judul }}{% endblock %}
+{% block content %}
+<h1>{{ judul }}</h1>
+<form method="post" class="form">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid-form">
+    {% for f in cfg.fields %}
+    {% set v = nilai.get(f.nama, '') %}
+    <label>{{ f.label }}
+      {% if f.tipe == 'select' %}
+        <select name="{{ f.nama }}" required>
+          {% for o in f.pilihan %}<option value="{{ o }}" {{ 'selected' if v == o }}>{{ o }}</option>{% endfor %}
+        </select>
+      {% elif f.tipe == 'number' %}
+        <input type="number" name="{{ f.nama }}" min="0" step="any" value="{{ v | int if v != '' else '' }}" required>
+      {% elif f.tipe == 'int' %}
+        <input type="number" name="{{ f.nama }}" min="0" step="1" value="{{ v }}" required>
+      {% elif f.tipe == 'time' %}
+        <input type="time" name="{{ f.nama }}" value="{{ v }}" required>
+      {% else %}
+        <input type="text" name="{{ f.nama }}" maxlength="{{ f.maks }}" value="{{ v }}"
+               {{ 'readonly' if mode == 'ubah' and f.nama == cfg.pk }} required>
+      {% endif %}
+    </label>
+    {% endfor %}
+  </div>
+  <div class="aksi-form">
+    <button type="submit" class="tombol utama">Simpan</button>
+    <a class="tombol" href="{{ url_for('master_list', kunci=kunci) }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

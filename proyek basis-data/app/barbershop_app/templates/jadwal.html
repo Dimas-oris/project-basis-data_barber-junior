@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Jadwal{% endblock %}
+{% block content %}
+<h1>Jadwal Kerja Barber</h1>
+
+<form method="get" class="filter">
+  <label>Hari
+    <select name="hari" onchange="this.form.submit()">
+      {% for h in HARI %}
+      <option value="{{ loop.index }}" {{ 'selected' if loop.index == hari }}>{{ h }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <noscript><button class="tombol" type="submit">Tampilkan</button></noscript>
+</form>
+
+<div class="dua-kolom">
+  <section>
+    <h2>Bertugas pada hari {{ HARI[hari - 1] }}</h2>
+    <table>
+      <thead><tr><th>Barber</th><th>Shift</th><th>Jam</th></tr></thead>
+      <tbody>
+        {% for r in bertugas %}
+        <tr><td>{{ r.BarberName }}</td><td>{{ r.ShiftName }}</td>
+            <td>{{ r.StartTime | jam }} - {{ r.EndTime | jam }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="kosong">Tidak ada barber bertugas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Libur pada hari {{ HARI[hari - 1] }}</h2>
+    <table>
+      <thead><tr><th>Barber</th></tr></thead>
+      <tbody>
+        {% for r in libur %}<tr><td>{{ r.BarberName }}</td></tr>
+        {% else %}<tr><td class="kosong">Tidak ada yang libur.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<h2>Jadwal mingguan</h2>
+<p class="catatan">Kode adalah ID shift. OFF berarti libur (tidak ada baris jadwal).</p>
+<table>
+  <thead><tr><th>Barber</th>{% for h in HARI %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for b in matriks %}
+    <tr><td>{{ b.nama }}</td>
+      {% for n in range(1, 8) %}
+        {% if b.hari.get(n) %}<td class="sel-shift">{{ b.hari[n] }}</td>
+        {% else %}<td class="sel-libur">OFF</td>{% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

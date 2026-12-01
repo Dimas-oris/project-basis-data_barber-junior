@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Transaksi {{ sale.SaleID }}{% endblock %}
+{% block content %}
+<div class="judul-baris">
+  <h1>Transaksi {{ sale.SaleID }}</h1>
+  <div>
+    <a class="tombol" href="{{ url_for('transaksi_list') }}">Kembali</a>
+    <a class="tombol utama" href="{{ url_for('transaksi_ubah', sale_id=sale.SaleID) }}">Ubah</a>
+  </div>
+</div>
+
+<dl class="info">
+  <dt>Tanggal</dt><dd>{{ sale.Tanggal | tgl }}</dd>
+  <dt>Barber</dt><dd>{{ sale.BarberName }}</dd>
+  <dt>Metode bayar</dt><dd>{{ sale.Bayar }}</dd>
+  <dt>Bukti QRIS</dt><dd>{{ sale.QRISRef or '-' }}</dd>
+</dl>
+
+<h2>Layanan</h2>
+<table>
+  <thead><tr><th>ID</th><th>Layanan</th><th class="angka">Qty</th>
+      <th class="angka">Harga</th><th class="angka">Nilai</th></tr></thead>
+  <tbody>
+    {% for r in layanan %}
+    <tr><td>{{ r.ServiceID }}</td><td>{{ r.ServiceName }}</td><td class="angka">{{ r.Qty }}</td>
+        <td class="angka">{{ r.PriceCharged | rupiah }}</td><td class="angka">{{ r.nilai | rupiah }}</td></tr>
+    {% else %}
+    <tr><td colspan="5" class="kosong">Tidak ada layanan.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Produk</h2>
+<table>
+  <thead><tr><th>ID</th><th>Produk</th><th class="angka">Qty</th>
+      <th class="angka">Harga</th><th class="angka">Nilai</th></tr></thead>
+  <tbody>
+    {% for r in produk %}
+    <tr><td>{{ r.ProductID }}</td><td>{{ r.ProductName }}</td><td class="angka">{{ r.Qty }}</td>
+        <td class="angka">{{ r.PriceCharged | rupiah }}</td><td class="angka">{{ r.nilai | rupiah }}</td></tr>
+    {% else %}
+    <tr><td colspan="5" class="kosong">Tidak ada produk.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p class="total-besar">Total transaksi: <strong>{{ total | rupiah }}</strong></p>
+{% endblock %}

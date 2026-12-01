@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Junior Barbershop</h1>
+  <p>Potong rambut pria di Denpasar. Datang langsung, tanpa perlu daftar.</p>
+  {% if jam_buka and jam_buka.mulai %}
+  <p class="jam-buka">Buka setiap hari, {{ jam_buka.mulai | jam }} - {{ jam_buka.selesai | jam }}</p>
+  {% endif %}
+  <p class="bayar">Pembayaran: tunai atau QRIS</p>
+</section>
+
+<section id="layanan">
+  <h2>Layanan dan harga</h2>
+  <div class="kartu-harga-grid">
+    {% for nama_kelompok, items in kelompok.items() %}
+    <div class="kartu-harga">
+      <h3>{{ nama_kelompok }}</h3>
+      <ul>
+        {% for l in items %}
+        <li><span>{{ l.ServiceName }}</span>
+            <strong>{{ l.MinPrice | rupiah }}{% if l.MinPrice != l.MaxPrice %} - {{ l.MaxPrice | rupiah }}{% endif %}</strong></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="catatan">Harga bleaching dan highlight berupa kisaran; harga akhir ditentukan di tempat.</p>
+</section>
+
+<section id="produk">
+  <h2>Produk</h2>
+  <div class="kartu-harga">
+    <ul>
+      {% for p in produk %}
+      <li><span>{{ p.ProductName }}</span>
+          <strong>{{ p.ListPrice | rupiah }}
+            <small class="stok {{ 'ada' if p.tersedia else 'habis' }}">{{ 'Tersedia' if p.tersedia else 'Habis' }}</small></strong></li>
+      {% else %}
+      <li><span class="kosong">Belum ada produk.</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section id="jadwal">
+  <h2>Barber yang bertugas</h2>
+  <form method="get" action="{{ url_for('beranda') }}#jadwal" class="filter">
+    <label>Pilih hari
+      <select name="hari" onchange="this.form.submit()">
+        {% for h in HARI %}
+        <option value="{{ loop.index }}" {{ 'selected' if loop.index == hari }}>{{ h }}{{ ' (hari ini)' if loop.index == hari_ini }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <noscript><button class="tombol" type="submit">Tampilkan</button></noscript>
+  </form>
+  <table>
+    <thead><tr><th>Barber</th><th>Jam kerja</th></tr></thead>
+    <tbody>
+      {% for r in bertugas %}
+      <tr><td>{{ r.BarberName }}</td><td>{{ r.StartTime | jam }} - {{ r.EndTime | jam }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" class="kosong">Tidak ada barber bertugas pada hari ini.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if libur %}
+  <p class="catatan">Libur pada hari {{ HARI[hari - 1] }}: {{ libur | map(attribute='BarberName') | join(', ') }}.</p>
+  {% endif %}
+</section>
+{% endblock %}

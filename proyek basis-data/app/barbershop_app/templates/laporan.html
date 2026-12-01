@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Laporan{% endblock %}
+{% block content %}
+<h1>Laporan</h1>
+
+<section>
+  <h2>Pendapatan harian</h2>
+  <table>
+    <thead><tr><th>Tanggal</th><th class="angka">Transaksi</th><th class="angka">Pendapatan</th></tr></thead>
+    <tbody>
+      {% for r in harian %}
+      <tr><td>{{ r.Tanggal | tgl }}</td><td class="angka">{{ r.jumlah_transaksi }}</td>
+          <td class="angka">{{ r.pendapatan | rupiah }}</td></tr>
+      {% else %}<tr><td colspan="3" class="kosong">Belum ada data.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="dua-kolom">
+  <section>
+    <h2>Pendapatan bulanan</h2>
+    <table>
+      <thead><tr><th>Bulan</th><th class="angka">Transaksi</th><th class="angka">Pendapatan</th>
+          <th class="angka">Rata-rata</th><th class="angka">Terkecil</th><th class="angka">Terbesar</th></tr></thead>
+      <tbody>
+        {% for r in bulanan %}
+        <tr><td>{{ r.bulan }}</td><td class="angka">{{ r.jumlah_transaksi }}</td>
+            <td class="angka">{{ r.pendapatan | rupiah }}</td><td class="angka">{{ r.rata_rata | rupiah }}</td>
+            <td class="angka">{{ r.terkecil | rupiah }}</td><td class="angka">{{ r.terbesar | rupiah }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Pendapatan menurut metode bayar</h2>
+    <table>
+      <thead><tr><th>Metode</th><th class="angka">Transaksi</th><th class="angka">Pendapatan</th></tr></thead>
+      <tbody>
+        {% for r in metode %}
+        <tr><td>{{ r.Bayar }}</td><td class="angka">{{ r.jumlah_transaksi }}</td>
+            <td class="angka">{{ r.pendapatan | rupiah }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<div class="dua-kolom">
+  <section>
+    <h2>Layanan paling banyak dipesan</h2>
+    <table>
+      <thead><tr><th>Layanan</th><th class="angka">Jumlah</th></tr></thead>
+      <tbody>{% for r in layanan %}<tr><td>{{ r.ServiceName }}</td><td class="angka">{{ r.jumlah }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Produk terlaris dan stok</h2>
+    <table>
+      <thead><tr><th>Produk</th><th class="angka">Terjual</th><th class="angka">Stok</th></tr></thead>
+      <tbody>{% for r in produk %}<tr><td>{{ r.ProductName }}</td><td class="angka">{{ r.terjual }}</td><td class="angka">{{ r.Stock }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+
+<section>
+  <h2>Barber dengan pendapatan di atas batas</h2>
+  <form method="get" class="filter">
+    <label>Batas pendapatan (Rp)
+      <input type="number" name="batas" min="0" step="1000" value="{{ batas | int }}">
+    </label>
+    <button class="tombol" type="submit">Terapkan</button>
+  </form>
+  <table>
+    <thead><tr><th>Barber</th><th class="angka">Transaksi</th><th class="angka">Pendapatan</th></tr></thead>
+    <tbody>
+      {% for r in barber %}
+      <tr><td>{{ r.BarberName }}</td><td class="angka">{{ r.jumlah_transaksi }}</td>
+          <td class="angka">{{ r.pendapatan | rupiah }}</td></tr>
+      {% else %}<tr><td colspan="3" class="kosong">Tidak ada barber di atas batas ini.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

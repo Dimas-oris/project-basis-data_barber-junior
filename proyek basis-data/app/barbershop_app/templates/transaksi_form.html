@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ judul }}{% endblock %}
+
+{% macro baris_layanan(sel, qty, price) %}
+<tr class="baris">
+  <td>
+    <select name="svc_id[]" class="pilih-item">
+      <option value="">-- pilih layanan --</option>
+      {% for s in services %}
+      <option value="{{ s.ServiceID }}" data-price="{{ s.MinPrice | int }}"
+              data-hint="{{ s.MinPrice | rupiah }}{% if s.MinPrice != s.MaxPrice %} - {{ s.MaxPrice | rupiah }}{% endif %}"
+              {{ 'selected' if sel == s.ServiceID }}>{{ s.ServiceID }} - {{ s.ServiceName }}</option>
+      {% endfor %}
+    </select>
+    <small class="hint"></small>
+  </td>
+  <td><input type="number" name="svc_qty[]" class="qty" min="1" step="1" value="{{ qty if qty else 1 }}"></td>
+  <td><input type="number" name="svc_price[]" class="harga" min="0" step="any" value="{{ price | int if price is not none else '' }}"></td>
+  <td class="angka nilai-baris">Rp0</td>
+  <td><button type="button" class="tombol kecil bahaya hapus-baris">&times;</button></td>
+</tr>
+{% endmacro %}
+
+{% macro baris_produk(sel, qty, price) %}
+<tr class="baris">
+  <td>
+    <select name="prod_id[]" class="pilih-item">
+      <option value="">-- pilih produk --</option>
+      {% for p in products %}
+      <option value="{{ p.ProductID }}" data-price="{{ p.ListPrice | int }}"
+              data-hint="Harga daftar {{ p.ListPrice | rupiah }}"
+              {{ 'selected' if sel == p.ProductID }}>{{ p.ProductID }} - {{ p.ProductName }}</option>
+      {% endfor %}
+    </select>
+    <small class="hint"></small>
+  </td>
+  <td><input type="number" name="prod_qty[]" class="qty" min="1" step="1" value="{{ qty if qty else 1 }}"></td>
+  <td><input type="number" name="prod_price[]" class="harga" min="0" step="any" value="{{ price | int if price is not none else '' }}"></td>
+  <td class="angka nilai-baris">Rp0</td>
+  <td><button type="button" class="tombol kecil bahaya hapus-baris">&times;</button></td>
+</tr>
+{% endmacro %}
+
+{% block content %}
+<h1>{{ judul }}</h1>
+<p class="catatan">Satu transaksi harus memuat minimal satu layanan atau produk (R4). Satu item hanya
+  boleh sekali per transaksi (R5); naikkan jumlahnya jika perlu. Transaksi QRIS wajib memiliki rujukan
+  bukti (R3).</p>
+
+<form method="post" id="form-transaksi" class="form">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid-form">
+    <label>Tanggal
+      <input type="date" name="Tanggal" value="{{ form.Tanggal }}" required>
+    </label>
+    <label>Barber
+      <select name="BarberID" required>
+        <option value="">-- pilih barber --</option>
+        {% for b in barbers %}
+        <option value="{{ b.BarberID }}" {{ 'selected' if form.BarberID == b.BarberID }}>{{ b.BarberName }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Metode bayar
+      <select name="Bayar" id="bayar" required>
+        <option value="Tunai" {{ 'selected' if form.Bayar == 'Tunai' }}>Tunai</option>
+        <option value="QRIS" {{ 'selected' if form.Bayar == 'QRIS' }}>QRIS</option>
+      </select>
+    </label>
+    <label id="qris-wrap">Rujukan bukti QRIS
+      <input type="text" name="QRISRef" id="qris-ref" maxlength="100" value="{{ form.QRISRef }}" placeholder="contoh: QR-0012">
+    </label>
+  </div>
+
+  <h2>Layanan</h2>
+  <table class="tabel-baris">
+    <thead><tr><th>Layanan</th><th>Qty</th><th>Harga per unit (Rp)</th><th class="angka">Nilai</th><th></th></tr></thead>
+    <tbody id="svc-rows">
+      {% for l in form.layanan %}{{ baris_layanan(l.id, l.qty, l.price) }}{% endfor %}
+    </tbody>
+  </table>
+  <button type="button" class="tombol tambah-baris" data-target="svc">+ Tambah layanan</button>
+
+  <h2>Produk</h2>
+  <table class="tabel-baris">
+    <thead><tr><th>Produk</th><th>Qty</th><th>Harga per unit (Rp)</th><th class="angka">Nilai</th><th></th></tr></thead>
+    <tbody id="prod-rows">
+      {% for p in form.produk %}{{ baris_produk(p.id, p.qty, p.price) }}{% endfor %}
+    </tbody>
+  </table>
+  <button type="button" class="tombol tambah-baris" data-target="prod">+ Tambah produk</button>
+
+  <template id="tpl-svc">{{ baris_layanan('', 1, none) }}</template>
+  <template id="tpl-prod">{{ baris_produk('', 1, none) }}</template>
+
+  <p class="total-besar">Total: <strong id="total-form">Rp0</strong></p>
+
+  <div class="aksi-form">
+    <button type="submit" class="tombol utama">Simpan</button>
+    <a class="tombol" href="{{ url_for('transaksi_list') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

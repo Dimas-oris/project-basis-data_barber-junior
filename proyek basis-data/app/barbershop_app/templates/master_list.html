@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ cfg.judul }}{% endblock %}
+{% block content %}
+<div class="judul-baris">
+  <h1>{{ cfg.judul }}</h1>
+  <a class="tombol utama" href="{{ url_for('master_baru', kunci=kunci) }}">+ Tambah {{ cfg.judul | lower }}</a>
+</div>
+
+<input type="search" class="cari" data-filter-table="#tabel-master" placeholder="Cari di tabel ini...">
+
+<table id="tabel-master">
+  <thead>
+    <tr>
+      {% for f in cfg.fields %}<th class="{{ 'angka' if f.tipe in ('number', 'int') }}">{{ f.label }}</th>{% endfor %}
+      <th class="aksi">Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    {% set pk = r[cfg.pk] %}
+    <tr>
+      {% for f in cfg.fields %}
+        {% set v = r[f.nama] %}
+        {% if f.tipe == 'number' %}<td class="angka">{{ v | rupiah }}</td>
+        {% elif f.tipe == 'int' %}<td class="angka">{{ v }}</td>
+        {% elif f.tipe == 'time' %}<td>{{ v | jam }}</td>
+        {% else %}<td>{{ v }}</td>{% endif %}
+      {% endfor %}
+      <td class="aksi">
+        <a class="tombol kecil" href="{{ url_for('master_ubah', kunci=kunci, pk=pk) }}">Ubah</a>
+        <form method="post" action="{{ url_for('master_hapus', kunci=kunci, pk=pk) }}"
+              data-confirm="Hapus {{ cfg.judul | lower }} {{ pk }}?">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="tombol kecil bahaya" type="submit">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="{{ cfg.fields | length + 1 }}" class="kosong">Belum ada data.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
